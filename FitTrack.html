@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitTrack: Workouts, Food and Weight</title>
+<meta name="claude:search" content="Personal fitness tracker web app. People sign in with name, age and phone number, save their date of birth, height and weight, follow body-part workouts with video links, see food plans for weight gain or weight loss, and log weight over time. Clean green and charcoal design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f2;--card:#fff;--ink:#14201a;--muted:#55645b;--line:#d9e0d8;--brand:#14783f;--brand-ink:#fff;--soft:#e3f2e8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--card:#17211b;--ink:#eaf2ec;--muted:#9fb0a5;--line:#2a3a30;--brand:#4cd37f;--brand-ink:#08150d;--soft:#1d3226}}
+:root[data-theme="dark"]{--bg:#0e1511;--card:#17211b;--ink:#eaf2ec;--muted:#9fb0a5;--line:#2a3a30;--brand:#4cd37f;--brand-ink:#08150d;--soft:#1d3226}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:400 16px/1.6 Figtree,system-ui,Arial,sans-serif}
+h1,h2,h3{font-family:Outfit,Figtree,Arial,sans-serif;line-height:1.15}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px;border-radius:6px}
+.wrap{width:min(960px,92%);margin:auto;padding:22px 0 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+label{display:grid;gap:5px;font-weight:600;font-size:14px}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px Figtree,Arial,sans-serif}
+.btn{padding:12px 20px;border-radius:999px;border:2px solid var(--brand);background:var(--brand);color:var(--brand-ink);font:600 15px Figtree,Arial,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.err{color:#c0392b;font-size:14px;min-height:20px}
+@media(prefers-color-scheme:dark){.err{color:#ff8a7a}}
+#login{max-width:430px;margin:8vh auto 0}
+#login h1{font-size:38px;margin-bottom:6px}
+#login p.s{color:var(--muted);margin-bottom:18px}
+#login form{display:grid;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.top h1{font-size:28px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.tab{padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 14px Figtree,Arial,sans-serif;cursor:pointer}
+.tab[aria-selected="true"]{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.stat{background:var(--soft);border-radius:12px;padding:16px}
+.stat b{font:800 28px Outfit,Arial,sans-serif;display:block}
+.stat span{color:var(--muted);font-size:14px}
+.form2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:16px 0}
+h2{font-size:24px;margin-bottom:12px}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ex{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.ex small{color:var(--muted);display:block}
+.ex a{color:var(--brand);font-weight:600;font-size:14px;white-space:nowrap}
+.meal{padding:12px 0;border-top:1px solid var(--line)}
+.meal b{display:block}
+.meal span{color:var(--muted);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:14px}
+td,th{text-align:left;padding:10px 6px;border-top:1px solid var(--line);font-size:15px}
+.hide{display:none}
+.demo{padding:6px 0 16px;text-align:center}
+.demo svg{width:100%;max-width:300px;height:auto;background:var(--soft);border-radius:12px}
+.demo p{margin-top:6px}
+:root{--c1:#0a7ea4;--c2:#c2410c;--c3:#a21caf}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--c1:#4fd1ff;--c2:#ffa05c;--c3:#ff7ad9}}
+:root[data-theme="dark"]{--c1:#4fd1ff;--c2:#ffa05c;--c3:#ff7ad9}
+h1,h2{width:fit-content;max-width:100%;color:var(--c1)}
+@supports((-webkit-background-clip:text) or (background-clip:text)){h1,h2{background:linear-gradient(90deg,var(--c1),var(--c3) 60%,var(--c2));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}}
+h3{color:var(--c3)}
+label{color:var(--c1)}
+.tab{color:var(--c1)}
+.tab[aria-selected="true"]{color:var(--brand-ink)}
+.ex b{color:var(--c1)}
+.meal b{color:var(--c2)}
+.ex a{color:var(--c2)}
+.stat:nth-child(odd) b{color:var(--c1)}
+.stat:nth-child(even) b{color:var(--c2)}
+.stat:nth-child(3n) b{color:var(--c3)}
+th{color:var(--c3)}
+#hello{font-weight:800}
+:root{--hero:linear-gradient(135deg,#d6f5e3 0%,#dbe6ff 55%,#ffe3d1 100%);--glow:rgba(43,108,255,.35)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--hero:linear-gradient(135deg,#0d2a1c 0%,#101b3d 55%,#3a1a0c 100%);--glow:rgba(79,209,255,.38)}}
+:root[data-theme="dark"]{--hero:linear-gradient(135deg,#0d2a1c 0%,#101b3d 55%,#3a1a0c 100%);--glow:rgba(79,209,255,.38)}
+body{font-size:17px}
+h2{font-size:clamp(26px,4vw,34px);letter-spacing:-.02em}
+.stat b{font-size:38px;letter-spacing:-.02em}
+.mega{font:800 clamp(40px,8vw,84px)/.95 Outfit,Figtree,Arial,sans-serif;text-transform:uppercase;letter-spacing:-.035em;width:fit-content;max-width:100%;color:var(--c1);background:linear-gradient(100deg,var(--c1),var(--c3),var(--c2),var(--c1));background-size:250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:shine 8s linear infinite}
+@keyframes shine{to{background-position:250% 0}}
+@media(prefers-reduced-motion:reduce){.mega{animation:none}}
+#login:not(.hide){display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:stretch;max-width:1020px;margin-top:3vh}
+#login .card{align-self:center}
+.hero-side,.herocard{position:relative;overflow:hidden;border-radius:26px;background:var(--hero);border:1px solid var(--line)}
+.hero-side::before,.herocard::before{content:"";position:absolute;width:75%;aspect-ratio:1;right:-12%;bottom:-14%;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 66%)}
+.hero-side{min-height:300px;padding:34px}
+.hero-side>*{position:relative;z-index:2}
+.hero-side .copy{max-width:100%}
+.hero-side img,.heroimg img{position:absolute;right:0;bottom:0;height:86%;width:auto;z-index:1;filter:drop-shadow(0 18px 28px rgba(0,0,0,.38))}
+.hero-side .sub{margin-top:14px;font:600 18px/1.4 Figtree,Arial,sans-serif;color:var(--ink)}
+.herocard{min-height:200px;padding:28px;margin-bottom:18px}
+.herotxt{position:relative;z-index:2;max-width:100%}
+.heroimg img{height:100%;right:2%}
+.tagl{font:700 20px Outfit,Arial,sans-serif;margin:10px 0 16px;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px}
+.chip span{display:block;font-size:12px;color:var(--muted)}
+.chip b{font:800 20px Outfit,Arial,sans-serif}
+.chip:nth-child(odd) b{color:var(--c1)}.chip:nth-child(even) b{color:var(--c2)}.chip:nth-child(3n) b{color:var(--c3)}
+@media(max-width:760px){
+  #login:not(.hide){grid-template-columns:1fr}
+  .hero-side{min-height:220px;padding:24px}
+  .hero-side .copy{max-width:100%}
+  .hero-side img{height:74%}
+  .herotxt{max-width:100%}
+  .herocard{min-height:180px;padding:22px}
+  .heroimg img{height:82%;opacity:.95}
+}
+.note{color:var(--muted);font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+
+<div class="wrap hide" id="login">
+  <div class="hero-side">
+    <div class="copy">
+      <div class="mega">Build your best body</div>
+      <p class="sub">Personal workout and food plans, made for you.</p>
+    </div>
+  </div>
+  <div class="card">
+    <h1>FitTrack</h1>
+    <p class="s">Sign in to track workouts, food and your weight.</p>
+    <form id="loginForm" novalidate>
+      <label>Your name<input id="lname" autocomplete="name"></label>
+      <label>Age<input id="lage" type="number" min="10" max="100" inputmode="numeric"></label>
+      <label>Phone number (10 digits)<input id="lphone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label>
+      <label>Confirm phone number<input id="lphone2" type="tel" inputmode="numeric" maxlength="10"></label>
+      <p class="err" id="lerr" role="alert"></p>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+  </div>
+</div>
+
+<div class="wrap hide" id="setup"></div>
+
+<div class="wrap hide" id="app">
+  <div class="top">
+    <h1 id="hello"></h1>
+    <button class="btn ghost" id="logout" type="button">Sign out</button>
+  </div>
+  <div id="herobox"></div>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="view"></div>
+</div>
+
+<script>
+var KEY="fit:user";
+var store={
+  get:function(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}},
+  set:function(u){try{localStorage.setItem(KEY,JSON.stringify(u))}catch(e){}},
+  clear:function(){try{localStorage.removeItem(KEY)}catch(e){}}
+};
+var user=store.get(), mem=null, tab="Plan", part="Chest", goal="Loss";
+var diet="All",aiState={busy:false,err:"",q:""},setupStep=null,sErr="";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var WORK={
+ Chest:[["Push-ups","3 sets x 12"],["Dumbbell bench press","3 x 10"],["Incline push-ups","3 x 12"],["Chest fly","3 x 12"]],
+ Back:[["Pull-ups or lat pulldown","3 x 8"],["Bent-over row","3 x 10"],["Superman hold","3 x 30 sec"],["Seated cable row","3 x 12"]],
+ Shoulders:[["Overhead press","3 x 10"],["Lateral raise","3 x 12"],["Front raise","3 x 12"],["Pike push-ups","3 x 10"]],
+ Arms:[["Bicep curl","3 x 12"],["Hammer curl","3 x 12"],["Tricep dips","3 x 10"],["Tricep overhead extension","3 x 12"]],
+ Legs:[["Squats","4 x 12"],["Lunges","3 x 10 each leg"],["Glute bridge","3 x 15"],["Calf raises","3 x 20"]],
+ Abs:[["Plank","3 x 40 sec"],["Crunches","3 x 15"],["Leg raises","3 x 12"],["Mountain climbers","3 x 30 sec"]]
+};
+var FOOD={
+ Gain:{kcal:"+300 to 500 kcal above maintenance",meals:[["Breakfast","4 egg whites + 1 whole egg, 2 chapatis or oats with milk and banana"],["Mid-morning","Handful of peanuts or almonds, a banana shake"],["Lunch","Rice, dal, curd, chicken or paneer curry, vegetables"],["Evening","Sprouts or boiled chana, peanut chikki, milk"],["Dinner","3 chapatis, sabzi, eggs or paneer, a glass of milk"]]},
+ Loss:{kcal:"-300 to 500 kcal below maintenance",meals:[["Breakfast","Vegetable oats or 2 idlis with sambar, 2 boiled eggs"],["Mid-morning","One fruit (apple, guava or papaya)"],["Lunch","1 cup rice, big bowl of dal and vegetables, salad, curd"],["Evening","Roasted chana, buttermilk or green tea"],["Dinner","2 chapatis, sabzi, grilled chicken or paneer, cucumber salad"]]},
+ Maintain:{kcal:"About your maintenance calories",meals:[["Breakfast","Idli or dosa with chutney, one egg or milk"],["Lunch","Rice or chapati, dal, vegetables, curd"],["Evening","Fruit and a handful of nuts"],["Dinner","Chapati, sabzi, egg or paneer"]]}
+};
+
+function age(dob){if(!dob)return null;var d=new Date(dob),n=new Date(),a=n.getFullYear()-d.getFullYear(),m=n.getMonth()-d.getMonth();if(m<0||(m===0&&n.getDate()<d.getDate()))a--;return a}
+function bmi(u){if(!u.height||!u.weight)return null;var h=u.height/100;return u.weight/(h*h)}
+function ftIn(cm){var t=Math.round(cm/2.54);return {f:Math.floor(t/12),i:t%12}}
+function fmtH(cm){if(!cm)return "-";var o=ftIn(cm);return o.f+" ft "+o.i+" in"}
+function readH(a,b){var f=+$(a).value||0,i=+$(b).value||0;return f?Math.round((f*12+i)*2.54):0}
+function hFt(cm){return cm?ftIn(cm).f:""}
+function hIn(cm){return cm?ftIn(cm).i:""}
+function bmiText(b){return b<18.5?"Underweight":b<25?"Normal":b<30?"Overweight":"Obese"}
+function kcal(u){
+  var a=age(u.dob)||u.age; if(!u.height||!u.weight||!a)return null;
+  var bmr=10*u.weight+6.25*u.height-5*a+(u.sex==="Female"?-161:5);
+  return Math.round(bmr*1.4);
+}
+
+function render(){
+  $("setup").classList.add("hide");
+  if(!user){$("app").classList.add("hide");$("login").classList.remove("hide");return}
+  $("login").classList.add("hide");
+  if(!user.confirmed){$("app").classList.add("hide");$("setup").classList.remove("hide");$("setup").innerHTML=setupView();return}
+  $("app").classList.remove("hide");
+  $("hello").textContent="Hi, "+user.name;
+  $("herobox").innerHTML=(tab==="Plan"||tab==="Profile")?heroView():"";
+  var T=["Plan","Workouts","Food","Weight","Profile"];
+  $("tabs").innerHTML=T.map(function(t){return '<button class="tab" role="tab" data-t="'+t+'" aria-selected="'+(t===tab)+'">'+t+'</button>'}).join("");
+  var v=$("view");
+  if(tab==="Plan")v.innerHTML=planTab();
+  if(tab==="Profile")v.innerHTML=profile();
+  if(tab==="Workouts")v.innerHTML=workouts();
+  if(tab==="Food")v.innerHTML=food();
+  if(tab==="Weight")v.innerHTML=weightTab();
+  addDemos();
+}
+
+var PL={
+ Chest:{home:["Push-ups","Incline push-ups","Decline push-ups","Diamond push-ups"],gym:["Barbell bench press","Incline dumbbell press","Cable chest fly","Chest press machine"]},
+ Back:{home:["Superman hold","Backpack bent-over row","Reverse snow angels","Towel doorway row"],gym:["Lat pulldown","Seated cable row","Barbell bent-over row","Pull-ups"]},
+ Shoulders:{home:["Pike push-ups","Lateral raise","Front raise","Backpack overhead press"],gym:["Dumbbell shoulder press","Lateral raise","Rear delt fly","Face pulls"]},
+ Arms:{home:["Backpack bicep curl","Tricep dips on chair","Hammer curl","Close-grip push-ups"],gym:["Barbell curl","Tricep pushdown","Hammer curl","Skull crushers"]},
+ Legs:{home:["Squats","Lunges","Glute bridge","Calf raises"],gym:["Barbell squat","Leg press","Romanian deadlift","Leg curl"]},
+ Abs:{home:["Plank","Crunches","Leg raises","Mountain climbers"],gym:["Cable crunch","Hanging knee raise","Plank","Russian twist"]}
+};
+var DAYS={
+ 3:[["Full body A",[["Chest",1],["Back",1],["Legs",2],["Shoulders",1],["Abs",1]]],["Full body B",[["Legs",1],["Chest",1],["Back",2],["Arms",1],["Abs",1]]],["Full body C",[["Shoulders",1],["Back",1],["Legs",2],["Chest",1],["Abs",1]]]],
+ 4:[["Upper body",[["Chest",2],["Back",2],["Shoulders",1],["Arms",1]]],["Lower body and abs",[["Legs",3],["Abs",2]]],["Upper body 2",[["Back",2],["Chest",2],["Shoulders",1],["Arms",1]]],["Lower body and abs 2",[["Legs",3],["Abs",2]]]],
+ 5:[["Chest and arms",[["Chest",3],["Arms",2]]],["Back and arms",[["Back",3],["Arms",2]]],["Legs",[["Legs",4]]],["Shoulders and abs",[["Shoulders",3],["Abs",2]]],["Full body",[["Chest",1],["Back",1],["Legs",2],["Abs",1]]]],
+ 6:[["Push (chest, shoulders)",[["Chest",3],["Shoulders",2]]],["Pull (back, arms)",[["Back",3],["Arms",2]]],["Legs and abs",[["Legs",4],["Abs",1]]],["Push 2",[["Shoulders",2],["Chest",3]]],["Pull 2",[["Arms",2],["Back",3]]],["Legs and abs 2",[["Legs",4],["Abs",2]]]]
+};
+var WEEK={3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]};
+var WD=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+function planTab(){
+  var p=user.plan||{goal:"Loss",level:"Beginner",days:"4",place:"home",focus:"Balanced"};
+  function opt(v,l,cur){return '<option value="'+v+'"'+(String(cur)===String(v)?' selected':'')+'>'+l+'</option>'}
+  var f='<div class="card"><h2>Build your workout plan</h2><p style="color:var(--muted)">Answer a few questions and get a weekly plan made for you.</p>'+
+   '<form id="plf" class="form2">'+
+   '<label>What is your goal?<select id="plgoal">'+opt("Loss","Lose weight / fat",p.goal)+opt("Gain","Gain weight / muscle",p.goal)+opt("Maintain","Stay fit and toned",p.goal)+'</select></label>'+
+   '<label>Your level<select id="pllevel">'+opt("Beginner","Beginner (new to workouts)",p.level)+opt("Intermediate","Intermediate (6+ months)",p.level)+opt("Advanced","Advanced (2+ years)",p.level)+'</select></label>'+
+   '<label>Days per week<select id="pldays">'+opt("3","3 days",p.days)+opt("4","4 days",p.days)+opt("5","5 days",p.days)+opt("6","6 days",p.days)+'</select></label>'+
+   '<label>Where will you train?<select id="plplace">'+opt("home","At home (no equipment)",p.place)+opt("gym","At the gym",p.place)+'</select></label>'+
+   '<label>Focus area<select id="plfocus">'+opt("Balanced","Full body (balanced)",p.focus)+["Chest","Back","Shoulders","Arms","Legs","Abs"].map(function(x){return opt(x,x,p.focus)}).join("")+'</select></label>'+
+   '<div style="align-self:end"><button class="btn" type="submit">'+(user.plan?"Update my plan":"Create my plan")+'</button></div></form></div>';
+  return aiBox()+f+(user.plan?planView(user.plan):"");
+}
+function planView(p){
+  var sets={Beginner:3,Intermediate:4,Advanced:4}[p.level],rest={Beginner:"60-90 sec",Intermediate:"60 sec",Advanced:"45-60 sec"}[p.level];
+  var reps={Gain:"8-10",Loss:"12-15",Maintain:"10-12"}[p.goal];
+  var cardio={Loss:"Finish with 20-30 min brisk walk, cycling or skipping.",Gain:"Keep cardio light: a 10 min easy walk.",Maintain:"Finish with 15-20 min walk or cycling."}[p.goal];
+  var days=DAYS[p.days],wk=WEEK[p.days],out="",di=0;
+  for(var i=0;i<7;i++){
+    var idx=wk.indexOf(i);
+    if(idx<0){out+='<div class="card" style="margin-top:12px"><h3>'+WD[i]+': Rest day</h3><p class="note" style="margin-top:6px">Light walk, stretching and good sleep. Your muscles grow while you rest.</p></div>';continue}
+    var d=days[idx],parts=d[1].slice(),has=parts.some(function(x){return x[0]===p.focus});
+    if(p.focus!=="Balanced"&&!has)parts.push([p.focus,2]);
+    var rows="";
+    parts.forEach(function(pt){
+      var list=PL[pt[0]][p.place],lbl=pt[0];
+      for(var k=0;k<pt[1];k++){
+        var name=list[(k+idx)%list.length],tm=/Plank|hold|Mountain/i.test(name),r=tm?"30-45 sec":(pt[0]==="Abs"?"15-20":reps);
+        rows+='<div class="ex"><div><b>'+name+'</b><small>'+lbl+': '+sets+' sets x '+r+'</small></div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(name+" proper form tutorial")+'" target="_blank" rel="noopener">Watch video</a></div>';
+      }
+    });
+    out+='<div class="card" style="margin-top:12px"><h3>'+WD[i]+': '+d[0]+'</h3>'+rows+'<p class="note">Rest '+rest+' between sets. '+cardio+'</p></div>';
+  }
+  var gl={Loss:"Weight loss",Gain:"Weight gain",Maintain:"Stay toned"}[p.goal];
+  return '<div class="card" style="margin-top:16px;background:var(--soft)"><h2>Your plan: '+gl+'</h2><p>'+p.days+' days a week, '+p.level.toLowerCase()+', '+(p.place==="home"?"at home":"at the gym")+(p.focus!=="Balanced"?', focus on '+p.focus.toLowerCase():'')+'.</p><p style="margin-top:10px"><button class="btn" type="button" data-t="Food">See my food plan</button></p></div>'+out+'<p class="note">Warm up 5 minutes before every session. Start with light weights and increase slowly. Stop if you feel pain.</p>';
+}
+function an(a,v,d){return '<animate attributeName="'+a+'" values="'+v+'" dur="'+(d||"2.4s")+'" repeatCount="indefinite"/>'}
+function ln(x1,y1,x2,y2,m){return '<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'">'+(m||"")+'</line>'}
+function hd(cx,cy,m){return '<circle cx="'+cx+'" cy="'+cy+'" r="9" fill="var(--brand)" stroke="none">'+(m||"")+'</circle>'}
+function wrap(s){return '<svg viewBox="0 0 200 150" role="img" aria-label="Animated exercise demo"><line x1="10" y1="136" x2="190" y2="136" stroke="var(--line)" stroke-width="3"/><g stroke="var(--brand)" stroke-width="6" stroke-linecap="round" fill="none">'+s+'</g></svg>'}
+var DEMO={
+ pushup:["Keep your body in a straight line. Lower your chest toward the floor, then push back up.",wrap(ln(45,134,50,100,an("y2","100;124;100"))+ln(50,100,165,130,an("y1","100;124;100"))+hd(38,90,an("cy","90;114;90")))],
+ squat:["Feet shoulder-width apart. Sit your hips back and down, then stand up tall.",wrap(hd(80,18,an("cx","80;68;80")+an("cy","18;50;18"))+ln(80,34,80,76,an("x1","80;66;80")+an("y1","34;66;34")+an("x2","80;58;80")+an("y2","76;104;76"))+ln(80,76,80,104,an("x1","80;58;80")+an("y1","76;104;76")+an("x2","80;100;80")+an("y2","104;100;104"))+ln(80,104,80,130,an("x1","80;100;80")+an("y1","104;100;104")))],
+ plank:["Hold this position for 30 to 45 seconds. Keep your back straight and breathe steadily.",wrap(ln(35,134,52,108)+ln(52,108,165,128,an("y1","108;105;108"))+hd(40,98,an("cy","98;95;98")))],
+ crunch:["Lie on your back, knees bent. Lift your shoulders off the floor, then lower slowly.",wrap(ln(110,126,140,92)+ln(140,92,165,126)+ln(50,126,110,126,an("x1","50;80;50")+an("y1","126;98;126"))+hd(38,122,an("cx","38;68;38")+an("cy","122;88;122")))],
+ curl:["Keep your elbow still. Curl the weight up, then lower it slowly.",wrap(hd(80,18)+ln(80,34,80,100)+ln(80,100,68,130)+ln(80,100,92,130)+ln(80,40,80,70)+ln(80,70,80,100,an("x2","80;98;80")+an("y2","100;46;100"))+'<circle cx="80" cy="100" r="7" fill="var(--brand)" stroke="none">'+an("cx","80;98;80")+an("cy","100;46;100")+'</circle>')],
+ press:["Start with hands at shoulder height. Press up overhead, then lower with control.",wrap(hd(100,24)+ln(100,38,100,96)+ln(100,96,88,130)+ln(100,96,112,130)+ln(100,44,74,50,an("x2","74;80;74")+an("y2","50;26;50"))+ln(74,50,74,26,an("x1","74;80;74")+an("y1","50;26;50")+an("x2","74;88;74")+an("y2","26;4;26"))+ln(100,44,126,50,an("x2","126;120;126")+an("y2","50;26;50"))+ln(126,50,126,26,an("x1","126;120;126")+an("y1","50;26;50")+an("x2","126;112;126")+an("y2","26;4;26")))]
+};
+function demoType(n){
+  n=n.toLowerCase();
+  if(/push-up|dips|bench press|chest press|pike/.test(n))return "pushup";
+  if(/squat|lunge|leg press|glute|deadlift/.test(n))return "squat";
+  if(/plank|mountain|superman|hold/.test(n))return "plank";
+  if(/crunch|leg raise|knee raise|russian/.test(n))return "crunch";
+  if(/curl|extension|skull|pushdown/.test(n))return "curl";
+  if(/overhead|shoulder press|lateral raise|front raise/.test(n))return "press";
+  return "";
+}
+function addDemos(){
+  var rows=document.querySelectorAll("#view .ex");
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i],b=r.querySelector("b"),a=r.querySelector("a");
+    if(!b||!a)continue;
+    var k=demoType(b.textContent);if(!k)continue;
+    var g=document.createElement("div");g.style.cssText="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end";
+    var btn=document.createElement("button");btn.type="button";btn.className="tab";btn.textContent="Play demo";btn.setAttribute("data-demo",k);
+    r.insertBefore(g,a);g.appendChild(btn);g.appendChild(a);
+  }
+}
+function heroView(){
+  var b=bmi(user),a=age(user.dob)||user.age,gl={Loss:"Lose weight",Gain:"Gain weight",Maintain:"Stay toned"};
+  function chip(l,v){return '<div class="chip"><span>'+l+'</span><b>'+esc(v)+'</b></div>'}
+  return '<div class="herocard"><div class="herotxt"><div class="mega">'+esc(user.name)+'</div><p class="tagl">Stronger every day.</p><div class="chips">'+chip("Age",a||"-")+chip("Height",fmtH(user.height))+chip("Weight",user.weight?user.weight+" kg":"-")+chip("BMI",b?b.toFixed(1):"-")+chip("Goal",gl[user.goal]||"-")+'</div></div></div>';
+}
+function setupView(){
+  var step=setupStep||((user.dob&&user.height&&user.weight)?"review":"form");
+  var gl={Loss:"Lose weight",Gain:"Gain weight",Maintain:"Stay fit and toned"};
+  if(step==="form"){
+    var today=new Date().toISOString().slice(0,10);
+    return '<div class="card" style="max-width:540px;margin:4vh auto 0"><h1>Create your profile</h1><p style="color:var(--muted);margin:6px 0 16px">Step 1 of 2. Add your details so we can build the right plan for you.</p>'+
+     '<form id="sf" class="form2">'+
+     '<label>Date of birth<input type="date" id="sdob" max="'+today+'" value="'+esc(user.dob||"")+'"></label>'+
+     '<label>Gender<select id="ssex"><option'+(user.sex==="Female"?"":" selected")+'>Male</option><option'+(user.sex==="Female"?" selected":"")+'>Female</option></select></label>'+
+     '<label>Height (feet / inches)<span style="display:flex;gap:8px"><input type="number" id="sh" aria-label="Feet" placeholder="ft" min="3" max="7" inputmode="numeric" value="'+hFt(user.height)+'"><input type="number" id="shi" aria-label="Inches" placeholder="in" min="0" max="11" inputmode="numeric" value="'+hIn(user.height)+'"></span></label>'+
+     '<label>Weight (kg)<input type="number" step="0.1" id="sw" min="25" max="250" inputmode="decimal" value="'+esc(user.weight||"")+'"></label>'+
+     '<label style="grid-column:1/-1">Mobile number (10 digits)<input type="tel" id="sphone" inputmode="numeric" maxlength="10" value="'+esc(user.phone||"")+'"></label>'+
+     '<label style="grid-column:1/-1">Your goal<select id="sg"><option value="Loss"'+(user.goal==="Loss"?" selected":"")+'>Lose weight</option><option value="Gain"'+(user.goal==="Gain"?" selected":"")+'>Gain weight</option><option value="Maintain"'+(user.goal==="Maintain"?" selected":"")+'>Stay fit and toned</option></select></label>'+
+     '<p class="err" role="alert" style="grid-column:1/-1">'+esc(sErr)+'</p>'+
+     '<div style="grid-column:1/-1"><button class="btn" type="submit">Continue</button> <button class="btn ghost" type="button" data-act="logout">Sign out</button></div></form></div>';
+  }
+  var b=bmi(user),row=function(l,v){return '<div class="ex"><div><b>'+l+'</b></div><span>'+esc(v)+'</span></div>'};
+  return '<div class="card" style="max-width:540px;margin:4vh auto 0"><h1>Confirm your details</h1><p style="color:var(--muted);margin:6px 0 10px">Step 2 of 2. Check everything is correct. Your website opens after you confirm.</p>'+
+   row("Name",user.name)+row("Phone",user.phone)+row("Date of birth",user.dob)+row("Age",age(user.dob)+" years")+row("Gender",user.sex)+row("Height",fmtH(user.height))+row("Weight",user.weight+" kg")+row("BMI",b?b.toFixed(1)+" ("+bmiText(b)+")":"-")+row("Goal",gl[user.goal]||"")+
+   '<div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="button" data-act="confirm">Confirm and open website</button><button class="btn ghost" type="button" data-act="edit">Edit details</button></div></div>';
+}
+function aiBox(){
+  var ph="Example: I am 22 years old, want to lose belly fat in 3 months, can train 5 days a week at home, vegetarian.";
+  var h='<div class="card" style="margin-bottom:16px"><h2>Tell us what you want</h2><p style="color:var(--muted);margin-bottom:12px">Type your goal in your own words (Telugu or English). We will build a full workout and food plan for you.</p>'+
+   '<form id="aif" style="display:grid;gap:12px"><label>Your request<textarea id="aiq" rows="3" placeholder="'+esc(ph)+'" style="width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px Figtree,Arial,sans-serif;resize:vertical"'+(aiState.busy?' disabled':'')+'>'+esc(aiState.q||"")+'</textarea></label>'+
+   '<div><button class="btn" type="submit"'+(aiState.busy?' disabled':'')+'>'+(aiState.busy?'Creating your plan...':'Create my plan')+'</button></div>'+
+   '<p class="err" role="alert">'+esc(aiState.err||"")+'</p></form></div>';
+  return h+aiView();
+}
+function aiView(){
+  var r=user.aiPlan;if(!r||!Array.isArray(r.days))return "";
+  var o='<div class="card" style="margin-bottom:16px;background:var(--soft)"><h2>'+esc(r.title||"Your plan")+'</h2><p>'+esc(r.summary||"")+'</p></div>';
+  r.days.forEach(function(d){
+    var ex=Array.isArray(d.exercises)?d.exercises:[];
+    if(!ex.length){o+='<div class="card" style="margin-top:12px"><h3>'+esc(d.day||"")+': Rest day</h3><p class="note" style="margin-top:6px">'+esc(d.cardio||"Light walk, stretching and good sleep.")+'</p></div>';return}
+    o+='<div class="card" style="margin-top:12px"><h3>'+esc(d.day||"")+': '+esc(d.focus||"")+'</h3>'+ex.map(function(e){
+      var n=String(e.name||"");
+      return '<div class="ex"><div><b>'+esc(n)+'</b><small>'+esc(e.sets||"")+' sets x '+esc(e.reps||"")+(e.note?' - '+esc(e.note):'')+'</small></div><a href="https://www.youtube.com/results?search_query='+encodeURIComponent(n+" proper form tutorial")+'" target="_blank" rel="noopener">Watch video</a></div>';
+    }).join("")+(d.cardio?'<p class="note">'+esc(d.cardio)+'</p>':'')+'</div>';
+  });
+  if(Array.isArray(r.food)&&r.food.length){
+    o+='<div class="card" style="margin-top:16px"><h2>Your food plan</h2>'+r.food.map(function(m){
+      var it=Array.isArray(m.items)?m.items.join(", "):String(m.items||"");
+      return '<div class="meal"><b>'+esc(m.meal||"")+(m.kcal?' ('+esc(m.kcal)+' kcal)':'')+'</b><span>'+esc(it)+'</span></div>';
+    }).join("")+'</div>';
+  }
+  if(Array.isArray(r.tips)&&r.tips.length){
+    o+='<div class="card" style="margin-top:16px"><h2>Tips</h2>'+r.tips.map(function(t){return '<div class="meal"><span>'+esc(t)+'</span></div>'}).join("")+'</div>';
+  }
+  return o+'<p class="note">This plan is general guidance. If you have an injury or health condition, check with a doctor first.</p>';
+}
+async function askAI(q){
+  aiState.busy=true;aiState.err="";aiState.q=q;render();
+  try{
+    var sample=(typeof claude!=="undefined")?await claude.use("sample"):null;
+    if(!sample){aiState.err="This feature is not available right now. Use the questions below to build your plan."}
+    else{
+      var info="Age: "+(age(user.dob)||user.age||"unknown")+"; gender: "+(user.sex||"unknown")+"; height: "+(user.height||"unknown")+" cm; weight: "+(user.weight||"unknown")+" kg.";
+      var prompt="You are a careful fitness coach for people in India. Create a 7-day workout plan and a daily Indian food plan from the person's request.\nPerson details: "+info+"\nRequest: "+q+"\n\nRules: Write all descriptive text (title, summary, notes, meals, tips) in the same language the person used in the request. Keep exercise names in English so they can be searched on YouTube. Use home or gym exercises as the person says. Include all 7 days Monday to Sunday; rest days have an empty exercises array and a short light-activity message in cardio. 4 to 6 exercises per training day. Food: 4 to 6 meals with common Indian items, matching veg or non-veg preference and the goal, with approximate kcal. Give 3 to 5 short tips. If a medical condition or injury is mentioned, keep it gentle and advise seeing a doctor. Return ONLY JSON in this shape: {\"title\":\"\",\"summary\":\"\",\"days\":[{\"day\":\"Monday\",\"focus\":\"\",\"exercises\":[{\"name\":\"\",\"sets\":\"3\",\"reps\":\"12\",\"note\":\"\"}],\"cardio\":\"\"}],\"food\":[{\"meal\":\"\",\"items\":[\"\"],\"kcal\":0}],\"tips\":[\"\"]}";
+      var r=await sample.json(prompt);
+      if(r&&Array.isArray(r.days)){user.aiPlan=r;store.set(user)}else{aiState.err="Could not read the plan. Please try again."}
+    }
+  }catch(e){aiState.err="Could not create the plan. Please try again in a moment."}
+  aiState.busy=false;render();
+}
+var FOODS=[
+["Boiled egg","1 large",78,6,"non","Both"],["Chicken breast, cooked","100 g",165,31,"non","Both"],["Grilled fish","100 g",140,22,"non","Weight loss"],
+["Paneer","100 g",265,18,"veg","Weight gain"],["Soya chunks, dry","50 g",170,26,"veg","Both"],["Dal, cooked","1 cup",200,12,"veg","Both"],
+["Rice, cooked","1 cup",205,4,"veg","Weight gain"],["Chapati","1 medium",100,3,"veg","Both"],["Idli","2 pieces",120,4,"veg","Weight loss"],
+["Plain dosa","1 piece",130,3,"veg","Both"],["Oats, cooked","1 cup",160,6,"veg","Weight loss"],["Banana","1 medium",105,1,"veg","Weight gain"],
+["Apple","1 medium",95,0.5,"veg","Weight loss"],["Guava","1 medium",70,3,"veg","Weight loss"],["Peanuts","30 g",170,8,"veg","Weight gain"],
+["Almonds","10 pieces",70,2.5,"veg","Both"],["Milk","1 glass (250 ml)",150,8,"veg","Weight gain"],["Curd","1 cup",100,6,"veg","Both"],
+["Sprouts","1 cup",100,7,"veg","Weight loss"],["Boiled chana","1/2 cup",135,7,"veg","Both"],["Sweet potato","1 medium",100,2,"veg","Both"],
+["Buttermilk","1 glass",40,2,"veg","Weight loss"],["Mutton curry","100 g",250,20,"non","Weight gain"],["Egg omelette","2 eggs",190,13,"non","Both"]
+];
+var WO={Gain:["Before: a banana with peanut butter toast or a banana shake, 45 minutes before.","After: 3 eggs or 100 g paneer, rice or chapati, and a glass of milk within an hour."],Loss:["Before: one banana or a small bowl of fruit, 30 minutes before. Black coffee is fine.","After: boiled eggs, sprouts salad or paneer tikka with curd. Avoid sweets and fried food."],Maintain:["Before: a fruit and a few nuts.","After: dal, chapati and curd."]};
+function foodItems(){
+  var sw=["All","Veg","Non-veg"].map(function(x){return '<button class="tab" data-d="'+x+'" aria-selected="'+(x===diet)+'">'+x+'</button>'}).join("");
+  var rows=FOODS.filter(function(f){return diet==="All"||(diet==="Veg"&&f[4]==="veg")||(diet==="Non-veg"&&f[4]==="non")}).map(function(f){return '<tr><td>'+f[0]+'</td><td>'+f[1]+'</td><td>'+f[2]+'</td><td>'+f[3]+' g</td><td>'+f[5]+'</td></tr>'}).join("");
+  var w=WO[goal];
+  return '<div class="card" style="margin-top:16px"><h2>Around your workout</h2><div class="meal"><span>'+w[0]+'</span></div><div class="meal"><span>'+w[1]+'</span></div></div>'+
+   '<div class="card" style="margin-top:16px"><h2>Food items</h2><div class="parts">'+sw+'</div><div style="overflow-x:auto"><table><tr><th>Food</th><th>Serving</th><th>kcal</th><th>Protein</th><th>Best for</th></tr>'+rows+'</table></div><p class="note">Values are approximate and vary by recipe and portion.</p></div>';
+}
+function profile(){
+  var b=bmi(user),k=kcal(user),a=age(user.dob)||user.age;
+  return '<div class="card"><h2>Your details</h2><div class="grid">'+
+   '<div class="stat"><b>'+esc(a||"-")+'</b><span>Age</span></div>'+
+   '<div class="stat"><b>'+(user.weight?esc(user.weight)+" kg":"-")+'</b><span>Weight</span></div>'+
+   '<div class="stat"><b>'+fmtH(user.height)+'</b><span>Height</span></div>'+
+   '<div class="stat"><b>'+(b?b.toFixed(1):"-")+'</b><span>BMI '+(b?"("+bmiText(b)+")":"")+'</span></div>'+
+   '<div class="stat"><b>'+(k?k+" kcal":"-")+'</b><span>Estimated daily need</span></div></div>'+
+   '<form id="pf" class="form2">'+
+   '<label>Date of birth<input type="date" id="pdob" value="'+esc(user.dob||"")+'"></label>'+
+   '<label>Height (feet / inches)<span style="display:flex;gap:8px"><input type="number" id="ph" aria-label="Feet" placeholder="ft" min="3" max="7" value="'+hFt(user.height)+'"><input type="number" id="phi" aria-label="Inches" placeholder="in" min="0" max="11" value="'+hIn(user.height)+'"></span></label>'+
+   '<label>Weight (kg)<input type="number" step="0.1" id="pw" min="25" max="250" value="'+esc(user.weight||"")+'"></label>'+
+   '<label>Gender<select id="ps"><option'+(user.sex==="Male"?" selected":"")+'>Male</option><option'+(user.sex==="Female"?" selected":"")+'>Female</option></select></label>'+
+   '<label>Mobile number<input type="tel" id="pphone" inputmode="numeric" maxlength="10" value="'+esc(user.phone||"")+'"></label>'+
+   '<label>Goal<select id="pg"><option value="Loss"'+(user.goal==="Loss"?" selected":"")+'>Weight loss</option><option value="Gain"'+(user.goal==="Gain"?" selected":"")+'>Weight gain</option><option value="Maintain"'+(user.goal==="Maintain"?" selected":"")+'>Maintain</option></select></label>'+
+   '<p class="err" id="perr" role="alert" style="grid-column:1/-1"></p><div style="align-self:end"><button class="btn" type="submit">Save details</button></div></form>'+
+   '<p class="note">Phone: '+esc(user.phone)+'. Calorie numbers are estimates for light activity. See a doctor or dietitian for medical advice.</p></div>';
+}
+function workouts(){
+  var parts=Object.keys(WORK).map(function(p){return '<button class="tab" data-p="'+p+'" aria-selected="'+(p===part)+'">'+p+'</button>'}).join("");
+  var list=WORK[part].map(function(e){
+    var q=encodeURIComponent(e[0]+" proper form tutorial");
+    return '<div class="ex"><div><b>'+e[0]+'</b><small>'+e[1]+'</small></div><a href="https://www.youtube.com/results?search_query='+q+'" target="_blank" rel="noopener">Watch video</a></div>';
+  }).join("");
+  return '<div class="card"><h2>Workouts by body part</h2><div class="parts">'+parts+'</div>'+list+'<p class="note">Warm up for 5 minutes first. Rest 60 seconds between sets. Start light and increase slowly.</p></div>';
+}
+function food(){
+  var g=FOOD[goal];
+  var sw=["Loss","Gain","Maintain"].map(function(x){return '<button class="tab" data-g="'+x+'" aria-selected="'+(x===goal)+'">'+(x==="Loss"?"Weight loss":x==="Gain"?"Weight gain":"Maintain")+'</button>'}).join("");
+  var k=kcal(user),t=k?'<p style="margin-bottom:10px">Your estimated maintenance: <b>'+k+' kcal</b></p>':"";
+  return '<div class="card"><h2>Food plan</h2><div class="parts">'+sw+'</div>'+t+'<p style="color:var(--muted);margin-bottom:8px">'+g.kcal+'. Drink 2 to 3 litres of water daily.</p>'+
+   g.meals.map(function(m){return '<div class="meal"><b>'+m[0]+'</b><span>'+m[1]+'</span></div>'}).join("")+'</div>'+foodItems();
+}
+function weightTab(){
+  var log=user.log||[];
+  var rows=log.slice().reverse().map(function(r){return '<tr><td>'+esc(r.d)+'</td><td>'+esc(r.w)+' kg</td></tr>'}).join("");
+  var chg="";
+  if(log.length>1){var c=log[log.length-1].w-log[0].w;chg='<p style="margin-top:12px">Total change: <b>'+(c>0?"+":"")+c.toFixed(1)+' kg</b></p>'}
+  return '<div class="card"><h2>Weight log</h2><form id="wf" class="form2"><label>Today’s weight (kg)<input type="number" step="0.1" id="lw" min="25" max="250" required></label><div style="align-self:end"><button class="btn" type="submit">Add entry</button></div></form>'+chg+
+   (rows?'<table><tr><th>Date</th><th>Weight</th></tr>'+rows+'</table>':'<p class="note">No entries yet. Add your first weight above.</p>')+'</div>';
+}
+
+$("loginForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var n=$("lname").value.trim(),a=+$("lage").value,p=$("lphone").value.trim(),p2=$("lphone2").value.trim(),er=$("lerr");
+  if(n.length<2){er.textContent="Enter your full name.";return}
+  if(!(a>=10&&a<=100)){er.textContent="Enter a valid age between 10 and 100.";return}
+  if(!/^[6-9]\d{9}$/.test(p)){er.textContent="Enter a valid 10-digit mobile number.";return}
+  if(p!==p2){er.textContent="Phone numbers do not match. Please re-enter.";return}
+  var old=store.get();
+  user=(old&&old.phone===p)?Object.assign(old,{name:n,age:a}):{name:n,age:a,phone:p,goal:"Loss",sex:"Male",log:[]};
+  store.set(user);er.textContent="";render();
+});
+document.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset&&t.dataset.t){tab=t.dataset.t;render()}
+  if(t.dataset&&t.dataset.p){part=t.dataset.p;render()}
+  if(t.dataset&&t.dataset.g){goal=t.dataset.g;render()}
+  if(t.dataset&&t.dataset.d){diet=t.dataset.d;render()}
+  if(t.dataset&&t.dataset.act==="edit"){setupStep="form";sErr="";render()}
+  if(t.dataset&&t.dataset.act==="confirm"){user.confirmed=true;store.set(user);setupStep=null;tab="Plan";render()}
+  if(t.dataset&&t.dataset.act==="logout"){user=null;store.clear();setupStep=null;render()}
+  if(t.dataset&&t.dataset.demo){
+    var row=t.closest(".ex"),nx=row&&row.nextElementSibling;
+    if(nx&&nx.classList.contains("demo")){nx.remove();t.textContent="Play demo"}
+    else if(row&&DEMO[t.dataset.demo]){var dv=document.createElement("div");dv.className="demo";dv.innerHTML=DEMO[t.dataset.demo][1]+'<p class="note">'+DEMO[t.dataset.demo][0]+'</p>';row.after(dv);t.textContent="Hide demo"}
+  }
+  if(t.id==="logout"){user=null;store.clear();render()}
+});
+document.addEventListener("submit",function(e){
+  if(e.target.id==="sf"){
+    e.preventDefault();
+    var dob=$("sdob").value,h=readH("sh","shi"),w=+$("sw").value,a2=age(dob);
+    user.dob=dob;user.height=h||"";user.weight=w||"";user.sex=$("ssex").value;user.goal=$("sg").value;goal=user.goal;
+    setupStep="form";
+    if(!dob||!(a2>=10&&a2<=100)){sErr="Enter a valid date of birth (age 10 to 100).";render();return}
+    if(!(h>=100&&h<=230)){sErr="Enter a valid height (between 3 ft 4 in and 7 ft 6 in).";render();return}
+    if(!(w>=25&&w<=250)){sErr="Weight should be between 25 and 250 kg.";render();return}
+    var ph=$("sphone").value.trim();
+    if(!/^[6-9]\d{9}$/.test(ph)){sErr="Enter a valid 10-digit mobile number.";render();return}
+    user.phone=ph;user.age=a2;sErr="";setupStep="review";store.set(user);render();return;
+  }
+  if(e.target.id==="aif"){
+    e.preventDefault();
+    var q=$("aiq").value.trim();
+    if(q.length<5){aiState.err="Please write a little more about what you want.";aiState.q=q;render();return}
+    askAI(q);return;
+  }
+  if(e.target.id==="plf"){
+    e.preventDefault();
+    user.plan={goal:$("plgoal").value,level:$("pllevel").value,days:$("pldays").value,place:$("plplace").value,focus:$("plfocus").value};
+    user.goal=user.plan.goal;goal=user.goal;store.set(user);render();
+  }
+  if(e.target.id==="pf"){
+    e.preventDefault();
+    var pp=$("pphone").value.trim();
+    if(!/^[6-9]\d{9}$/.test(pp)){$("perr").textContent="Enter a valid 10-digit mobile number.";return}
+    user.phone=pp;
+    user.dob=$("pdob").value;user.height=readH("ph","phi")||"";user.weight=+$("pw").value||"";
+    user.sex=$("ps").value;user.goal=$("pg").value;goal=user.goal;store.set(user);render();
+  }
+  if(e.target.id==="wf"){
+    e.preventDefault();
+    var w=+$("lw").value;if(!w)return;
+    user.log=user.log||[];user.log.push({d:new Date().toLocaleDateString("en-IN"),w:w});
+    user.weight=w;store.set(user);render();
+  }
+});
+if(user&&user.goal)goal=user.goal;
+render();
+</script>
+</body>
+</html>
